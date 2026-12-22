@@ -33,9 +33,12 @@ export function HeroSection() {
     offset: ['start start', 'end start'],
   });
 
-  const ambientY = useTransform(scrollYProgress, [0, 1], [0, 72]);
-  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 34]);
-  const copyParallaxY = useTransform(scrollYProgress, [0, 1], [0, 14]);
+  const ambientY = useTransform(scrollYProgress, [0, 1], [0, 96]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 88]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+  const portraitRotate = useTransform(scrollYProgress, [0, 1], [0, -2.5]);
+  const copyParallaxY = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,7 +71,7 @@ export function HeroSection() {
           variants={staggerContainer(0.075, 0.04)}
           initial="hidden"
           animate="visible"
-          style={prefersReduced ? undefined : { y: copyParallaxY }}
+          style={prefersReduced ? undefined : { y: copyParallaxY, opacity: copyOpacity }}
         >
           <motion.p className="hero__eyebrow-line" variants={fadeUpItem}>
             FULL STACK &middot; SAAS PLATFORMS &middot; AI AUTOMATION
@@ -195,7 +198,11 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.62, delay: 0.16, ease: EXPRESSIVE_EASE }}
-          style={prefersReduced ? undefined : { y: portraitParallaxY }}
+          style={
+            prefersReduced
+              ? undefined
+              : { y: portraitParallaxY, scale: portraitScale, rotate: portraitRotate }
+          }
         >
           <TiltCard maxTilt={10} hoverScale={1.015} glareOpacity={0.18}>
             <aside
