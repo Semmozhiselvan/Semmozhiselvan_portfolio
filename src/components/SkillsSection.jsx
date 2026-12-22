@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { SKILL_CATEGORIES } from '../data/skills';
 import { SectionHeading } from './SectionHeading';
 import { SkillCategory } from './SkillCategory';
+import { SPRING_SNAPPY } from '../utils/motion';
 
 export function SkillsSection() {
   const [selectedId, setSelectedId] = useState('all');
+  const prefersReduced = useReducedMotion();
 
   const visibleCategories =
     selectedId === 'all'
@@ -23,37 +25,62 @@ export function SkillsSection() {
         />
 
         <div className="skills-tabs" role="tablist" aria-label="Filter skills by category">
-          <button
+          <motion.button
             type="button"
             role="tab"
             aria-selected={selectedId === 'all'}
             className={`filter-pill ${selectedId === 'all' ? 'filter-pill--active' : ''}`}
             onClick={() => setSelectedId('all')}
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+            transition={SPRING_SNAPPY}
           >
-            All Categories ({SKILL_CATEGORIES.length})
-          </button>
+            {selectedId === 'all' && (
+              <motion.span
+                layoutId="skills-filter-bg"
+                className="filter-pill__bg"
+                transition={SPRING_SNAPPY}
+                aria-hidden="true"
+              />
+            )}
+            <span className="filter-pill__label">
+              All Categories ({SKILL_CATEGORIES.length})
+            </span>
+          </motion.button>
 
-          {SKILL_CATEGORIES.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              role="tab"
-              aria-selected={selectedId === category.id}
-              className={`filter-pill ${selectedId === category.id ? 'filter-pill--active' : ''}`}
-              onClick={() => setSelectedId(category.id)}
-            >
-              {category.shortLabel}
-            </button>
-          ))}
+          {SKILL_CATEGORIES.map((category) => {
+            const active = selectedId === category.id;
+            return (
+              <motion.button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`filter-pill ${active ? 'filter-pill--active' : ''}`}
+                onClick={() => setSelectedId(category.id)}
+                whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                transition={SPRING_SNAPPY}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="skills-filter-bg"
+                    className="filter-pill__bg"
+                    transition={SPRING_SNAPPY}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="filter-pill__label">{category.shortLabel}</span>
+              </motion.button>
+            );
+          })}
         </div>
 
-        <div className="skills-grid">
+        <motion.div className="skills-grid" layout>
           <AnimatePresence mode="popLayout">
             {visibleCategories.map((category, index) => (
               <SkillCategory key={category.id} category={category} index={index} />
             ))}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

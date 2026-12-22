@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 import { Download, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { ThemeToggle } from './ThemeToggle';
+import { EXPRESSIVE_EASE, SPRING_SNAPPY } from '../utils/motion';
 
 const NAV_ITEMS = [
   { label: 'Home',           route: '/' },
@@ -16,9 +18,8 @@ const NAV_ITEMS = [
 ];
 
 /** Returns true when the current pathname matches this nav item's route. */
-function useIsActive(route, pathname) {
+function isRouteActive(route, pathname) {
   if (route === '/') return pathname === '/';
-  // also highlight for sub-routes, e.g. /projects/multi-tenant-saas → Projects
   return pathname === route || pathname.startsWith(route + '/');
 }
 
@@ -26,8 +27,10 @@ export function Navbar() {
   const [scrolled, setScrolled]     = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location                    = useLocation();
+  const prefersReduced              = useReducedMotion();
+  const lenis                       = useLenis();
 
-  /* scroll-based shadow */
+  /* scroll-based frosted elevation */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
@@ -37,6 +40,17 @@ export function Navbar() {
 
   /* close drawer on route change */
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+
+  /* pause background Lenis scrolling while mobile drawer is open */
+  useEffect(() => {
+    if (!lenis) return;
+    if (mobileOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+    return () => lenis.start();
+  }, [mobileOpen, lenis]);
 
   /* close drawer on Escape */
   useEffect(() => {
@@ -48,18 +62,24 @@ export function Navbar() {
 
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-      <div className="container navbar__inner">
+      <div className="navbar__inner">
 
         {/* Logo → always navigates to Home */}
-        <Link to="/" className="navbar__logo" aria-label="Semmozhiselvan Muthuraman — Home">
-          SEMMOZHISELVAN<span className="navbar__logo-dot">.</span>
-        </Link>
+        <motion.div
+          whileHover={prefersReduced ? undefined : { scale: 1.03 }}
+          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+          transition={SPRING_SNAPPY}
+        >
+          <Link to="/" className="navbar__logo" aria-label="Semmozhiselvan Muthuraman — Home">
+            SEMMOZHISELVAN<span className="navbar__logo-dot">.</span>
+          </Link>
+        </motion.div>
 
-        {/* Desktop nav */}
+        {/* Desktop nav with gliding active indicator */}
         <nav aria-label="Primary navigation">
           <ul className="navbar__links">
             {NAV_ITEMS.map((item) => {
-              const active = useIsActive(item.route, location.pathname);
+              const active = isRouteActive(item.route, location.pathname);
               return (
                 <li key={item.route}>
                   <Link
@@ -67,7 +87,15 @@ export function Navbar() {
                     className={`navbar__link ${active ? 'navbar__link--active' : ''}`}
                     aria-current={active ? 'page' : undefined}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="navbar-active-indicator"
+                        className="navbar__link-indicator"
+                        transition={SPRING_SNAPPY}
+                        aria-hidden="true"
+                      />
+                    )}
                   </Link>
                 </li>
               );
@@ -78,25 +106,30 @@ export function Navbar() {
         {/* Actions */}
         <div className="navbar__actions">
           <ThemeToggle />
-          <a
+          <motion.a
             href={PROFILE.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn--primary btn--sm navbar__resume-desktop"
+            whileHover={prefersReduced ? undefined : { y: -1.5, scale: 1.02 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+            transition={SPRING_SNAPPY}
           >
             <Download size={15} aria-hidden="true" />
             <span>Resume</span>
-          </a>
-          <button
+          </motion.a>
+          <motion.button
             type="button"
             className="navbar__menu-btn"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => setMobileOpen((p) => !p)}
+            whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+            transition={SPRING_SNAPPY}
           >
             {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -106,38 +139,46 @@ export function Navbar() {
           <motion.div
             id="mobile-navigation-drawer"
             className="mobile-menu"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.18 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.24, ease: EXPRESSIVE_EASE }}
           >
             <nav aria-label="Mobile navigation">
               <ul className="mobile-menu__list">
-                {NAV_ITEMS.map((item) => {
-                  const active = useIsActive(item.route, location.pathname);
+                {NAV_ITEMS.map((item, idx) => {
+                  const active = isRouteActive(item.route, location.pathname);
                   return (
-                    <li key={item.route}>
+                    <motion.li
+                      key={item.route}
+                      initial={prefersReduced ? undefined : { opacity: 0, x: -16 }}
+                      animate={prefersReduced ? undefined : { opacity: 1, x: 0 }}
+                      transition={{ duration: 0.26, delay: idx * 0.035, ease: EXPRESSIVE_EASE }}
+                    >
                       <Link
                         to={item.route}
                         className={`mobile-menu__link ${active ? 'mobile-menu__link--active' : ''}`}
                       >
                         <span>{item.label}</span>
                       </Link>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ul>
             </nav>
 
-            <a
+            <motion.a
               href={PROFILE.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn--primary"
+              initial={prefersReduced ? undefined : { opacity: 0, y: 12 }}
+              animate={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: 0.22, ease: EXPRESSIVE_EASE }}
             >
               <Download size={16} aria-hidden="true" />
               <span>Download Resume</span>
-            </a>
+            </motion.a>
           </motion.div>
         )}
       </AnimatePresence>

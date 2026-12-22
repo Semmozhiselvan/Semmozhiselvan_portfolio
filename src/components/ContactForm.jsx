@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { Send } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { EXPRESSIVE_EASE, SPRING_SNAPPY, VIEWPORT_ONCE } from '../utils/motion';
 
 const INITIAL_VALUES = {
   name: '',
@@ -30,6 +32,8 @@ export function ContactForm() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [statusMessage, setStatusMessage] = useState('');
+  const shakeControls = useAnimationControls();
+  const prefersReduced = useReducedMotion();
 
   const nameRef = useRef(null);
   const emailRef = useRef(null);
@@ -86,6 +90,12 @@ export function ContactForm() {
     if (Object.keys(activeErrors).length > 0) {
       setErrors(activeErrors);
       setTouched({ name: true, email: true, subject: true, message: true });
+      if (!prefersReduced) {
+        shakeControls.start({
+          x: [0, -8, 8, -5, 5, 0],
+          transition: { duration: 0.36 },
+        });
+      }
 
       const refs = {
         name: nameRef,
@@ -116,11 +126,16 @@ export function ContactForm() {
   };
 
   return (
-    <form
+    <motion.form
       className="contact-form-card"
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="contact-form-heading"
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
+      whileInView={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      animate={shakeControls}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.45, ease: EXPRESSIVE_EASE }}
     >
       <h3 id="contact-form-heading" style={{ fontSize: '1.25rem', marginBottom: '0.35rem' }}>
         Send a Message
@@ -148,11 +163,20 @@ export function ContactForm() {
           aria-invalid={errors.name ? 'true' : undefined}
           aria-describedby={errors.name ? 'contact-name-error' : undefined}
         />
-        {errors.name && (
-          <span id="contact-name-error" className="form-error">
-            {errors.name}
-          </span>
-        )}
+        <AnimatePresence>
+          {errors.name && (
+            <motion.span
+              id="contact-name-error"
+              className="form-error"
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {errors.name}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="form-field">
@@ -177,11 +201,20 @@ export function ContactForm() {
           aria-invalid={errors.email ? 'true' : undefined}
           aria-describedby={errors.email ? 'contact-email-error' : undefined}
         />
-        {errors.email && (
-          <span id="contact-email-error" className="form-error">
-            {errors.email}
-          </span>
-        )}
+        <AnimatePresence>
+          {errors.email && (
+            <motion.span
+              id="contact-email-error"
+              className="form-error"
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {errors.email}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="form-field">
@@ -202,11 +235,20 @@ export function ContactForm() {
           aria-invalid={errors.subject ? 'true' : undefined}
           aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
         />
-        {errors.subject && (
-          <span id="contact-subject-error" className="form-error">
-            {errors.subject}
-          </span>
-        )}
+        <AnimatePresence>
+          {errors.subject && (
+            <motion.span
+              id="contact-subject-error"
+              className="form-error"
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {errors.subject}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="form-field">
@@ -226,23 +268,49 @@ export function ContactForm() {
           aria-invalid={errors.message ? 'true' : undefined}
           aria-describedby={errors.message ? 'contact-message-error' : undefined}
         />
-        {errors.message && (
-          <span id="contact-message-error" className="form-error">
-            {errors.message}
-          </span>
-        )}
+        <AnimatePresence>
+          {errors.message && (
+            <motion.span
+              id="contact-message-error"
+              className="form-error"
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {errors.message}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </div>
 
-      <button type="submit" className="btn btn--primary" style={{ width: '100%' }}>
+      <motion.button
+        type="submit"
+        className="btn btn--primary"
+        style={{ width: '100%' }}
+        whileHover={prefersReduced ? undefined : { y: -2 }}
+        whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+        transition={SPRING_SNAPPY}
+      >
         <Send size={16} aria-hidden="true" />
         <span>Compose Email</span>
-      </button>
+      </motion.button>
 
-      {statusMessage && (
-        <div className="form-status" role="status" aria-live="polite">
-          {statusMessage}
-        </div>
-      )}
-    </form>
+      <AnimatePresence>
+        {statusMessage && (
+          <motion.div
+            className="form-status"
+            role="status"
+            aria-live="polite"
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            {statusMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.form>
   );
 }
