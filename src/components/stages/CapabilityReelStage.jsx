@@ -87,15 +87,13 @@ function ReelOrbitalCard({ item, index, total, progress }) {
     return Math.max(0.76, 1 - (abs / 180) * 0.24);
   });
 
-  const zIndex = useTransform(deltaDeg, (d) => Math.round(100 - Math.abs(d)));
   const Icon = item.Icon;
 
   return (
-    <motion.div
+    <div
       className="reel-card-slot"
       style={{
         transform: `rotateY(${baseAngle}deg) translateZ(var(--reel-radius))`,
-        zIndex,
       }}
     >
       <motion.article
@@ -125,7 +123,7 @@ function ReelOrbitalCard({ item, index, total, progress }) {
           ))}
         </div>
       </motion.article>
-    </motion.div>
+    </div>
   );
 }
 

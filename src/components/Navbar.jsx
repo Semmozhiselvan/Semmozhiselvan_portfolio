@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useLenis } from 'lenis/react';
 import { Download, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { ThemeToggle } from './ThemeToggle';
@@ -28,7 +27,6 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location                    = useLocation();
   const prefersReduced              = useReducedMotion();
-  const lenis                       = useLenis();
 
   /* scroll-based frosted elevation */
   useEffect(() => {
@@ -41,16 +39,15 @@ export function Navbar() {
   /* close drawer on route change */
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
-  /* pause background Lenis scrolling while mobile drawer is open */
+  /* lock background scrolling while mobile drawer is open */
   useEffect(() => {
-    if (!lenis) return;
-    if (mobileOpen) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
-    return () => lenis.start();
-  }, [mobileOpen, lenis]);
+    if (!mobileOpen) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   /* close drawer on Escape */
   useEffect(() => {

@@ -1,19 +1,13 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { useLenis } from 'lenis/react';
 import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { EXPRESSIVE_EASE, SPRING_SNAPPY, VIEWPORT_ONCE } from '../utils/motion';
 
 export function Footer() {
   const prefersReduced = useReducedMotion();
-  const lenis = useLenis();
 
   const scrollToTop = () => {
-    if (lenis) {
-      lenis.scrollTo(0, { duration: 1.15 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   return (

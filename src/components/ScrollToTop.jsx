@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useLenis } from 'lenis/react';
 import { ArrowUp } from 'lucide-react';
 import { SPRING_SNAPPY } from '../utils/motion';
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
   const prefersReduced = useReducedMotion();
-  const lenis = useLenis();
 
   useEffect(() => {
     const onScroll = () => {
@@ -19,11 +17,7 @@ export function ScrollToTop() {
   }, []);
 
   const handleScrollTop = () => {
-    if (lenis) {
-      lenis.scrollTo(0, { duration: 1.1 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   return (

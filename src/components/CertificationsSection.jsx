@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useLenis } from 'lenis/react';
 import { Award, Trophy, X } from 'lucide-react';
 import { CERTIFICATIONS } from '../data/certifications';
 import { PROFILE } from '../data/profile';
@@ -45,7 +44,6 @@ export function CertificationsSection() {
   const [selectedCert, setSelectedCert] = useState(null);
   const dialogRef = useRef(null);
   const prefersReduced = useReducedMotion();
-  const lenis = useLenis();
 
   const openCertificate = (cert) => {
     setSelectedCert(cert);
@@ -78,12 +76,10 @@ export function CertificationsSection() {
     if (selectedCert && !dialog.open) {
       dialog.removeAttribute('data-closing');
       dialog.showModal();
-      lenis?.stop();
     } else if (!selectedCert && dialog.open) {
       dialog.close();
-      lenis?.start();
     }
-  }, [selectedCert, lenis]);
+  }, [selectedCert]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -93,7 +89,6 @@ export function CertificationsSection() {
       dialog.removeAttribute('data-closing');
       dialog.returnValue = '';
       setSelectedCert(null);
-      lenis?.start();
     };
 
     const handleCancel = (event) => {
@@ -132,16 +127,14 @@ export function CertificationsSection() {
         dialog.removeEventListener('cancel', handleCancel);
         dialog.removeEventListener('pointerdown', onPointerDown);
         dialog.removeEventListener('pointerup', onPointerUp);
-        lenis?.start();
       };
     }
 
     return () => {
       dialog.removeEventListener('close', handleClose);
       dialog.removeEventListener('cancel', handleCancel);
-      lenis?.start();
     };
-  }, [closeTopLayer, lenis]);
+  }, [closeTopLayer]);
 
   return (
     <section

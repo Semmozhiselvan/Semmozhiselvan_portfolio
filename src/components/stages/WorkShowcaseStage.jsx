@@ -1,37 +1,24 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Lock, Github } from 'lucide-react';
 import { PROJECTS } from '../../data/projects';
 import { AnimatedHeadline, TiltCard } from '../MotionPrimitives';
 import { EXPRESSIVE_EASE, SPRING_SNAPPY, VIEWPORT_ONCE } from '../../utils/motion';
 
 function ShowcaseRow({ project, index }) {
-  const rowRef = useRef(null);
   const prefersReduced = useReducedMotion();
   const isEven = index % 2 === 0;
 
-  const { scrollYProgress } = useScroll({
-    target: rowRef,
-    offset: ['start end', 'end start'],
-  });
-  const cardY = useTransform(scrollYProgress, [0, 1], [34, -26]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [18, -14]);
-
   return (
     <motion.div
-      ref={rowRef}
       className={`work-showcase-row ${isEven ? '' : 'work-showcase-row--reverse'}`}
-      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 36 }}
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 28 }}
       whileInView={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
       viewport={VIEWPORT_ONCE}
-      transition={{ duration: 0.58, ease: EXPRESSIVE_EASE }}
+      transition={{ duration: 0.48, ease: EXPRESSIVE_EASE }}
     >
-      <motion.div
-        className="work-showcase-row__visual"
-        style={prefersReduced ? undefined : { y: cardY }}
-      >
-        <TiltCard maxTilt={7} hoverScale={1.015} glareOpacity={0.16}>
+      <div className="work-showcase-row__visual">
+        <TiltCard maxTilt={6} hoverScale={1.012} glareOpacity={0.14}>
           <Link
             to={`/projects/${project.slug}`}
             className="work-visual-card"
@@ -61,11 +48,14 @@ function ShowcaseRow({ project, index }) {
             </div>
           </Link>
         </TiltCard>
-      </motion.div>
+      </div>
 
       <motion.div
         className="work-showcase-row__copy"
-        style={prefersReduced ? undefined : { y: copyY }}
+        initial={prefersReduced ? undefined : { opacity: 0, x: isEven ? 18 : -18 }}
+        whileInView={prefersReduced ? undefined : { opacity: 1, x: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.44, delay: 0.06, ease: EXPRESSIVE_EASE }}
       >
         <div className="work-showcase-row__meta">
           <span className="work-showcase-row__cat">{project.categories.join(' · ')}</span>
@@ -111,7 +101,7 @@ function ShowcaseRow({ project, index }) {
   );
 }
 
-/** Stage 4: Selected Work showcase with alternating scroll parallax rows. */
+/** Stage 4: Selected Work showcase with crisp compositor scroll reveals. */
 export function WorkShowcaseStage() {
   const prefersReduced = useReducedMotion();
 

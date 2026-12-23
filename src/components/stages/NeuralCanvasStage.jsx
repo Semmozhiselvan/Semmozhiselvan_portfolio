@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 
-const PARTICLE_COUNT = 54;
+const PARTICLE_COUNT = 42;
 
 /**
  * Stage 3: Scroll-pinned neural particle constellation canvas with kinetic words
@@ -90,6 +90,8 @@ export function NeuralCanvasStage() {
       const nodeColor = light ? 'rgba(196, 108, 30, 0.72)' : 'rgba(240, 188, 77, 0.85)';
       const lineRGB = light ? '184, 118, 22' : '226, 152, 54';
       const maxDist = Math.min(155, Math.max(105, width * 0.13));
+      const maxDistSq = maxDist * maxDist;
+      const pointerDistSq = 170 * 170;
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
@@ -104,8 +106,9 @@ export function NeuralCanvasStage() {
         // Gentle pointer attraction
         const dxm = pointer.x - px;
         const dym = pointer.y - py;
-        const distM = Math.hypot(dxm, dym);
-        if (distM > 1 && distM < 170) {
+        const distMSq = dxm * dxm + dym * dym;
+        if (distMSq > 1 && distMSq < pointerDistSq) {
+          const distM = Math.sqrt(distMSq);
           ctx.beginPath();
           ctx.strokeStyle = `rgba(${lineRGB}, ${(1 - distM / 170) * 0.48})`;
           ctx.lineWidth = 1;
@@ -123,8 +126,11 @@ export function NeuralCanvasStage() {
           const q = particles[j];
           const qx = q.x * width;
           const qy = q.y * height;
-          const d = Math.hypot(px - qx, py - qy);
-          if (d < maxDist) {
+          const dx = px - qx;
+          const dy = py - qy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < maxDistSq) {
+            const d = Math.sqrt(dSq);
             ctx.beginPath();
             ctx.strokeStyle = `rgba(${lineRGB}, ${(1 - d / maxDist) * 0.24})`;
             ctx.lineWidth = 0.85;

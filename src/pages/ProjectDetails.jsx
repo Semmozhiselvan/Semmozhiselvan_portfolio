@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { useLenis } from 'lenis/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,7 +27,6 @@ export default function ProjectDetails() {
   const project = projectIndex >= 0 ? PROJECTS[projectIndex] : null;
   const heroRef = useRef(null);
   const prefersReduced = useReducedMotion();
-  const lenis = useLenis();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -37,12 +35,8 @@ export default function ProjectDetails() {
   const mockupParallaxY = useTransform(scrollYProgress, [0, 1], [0, 28]);
 
   useEffect(() => {
-    if (lenis) {
-      lenis.scrollTo(0, { immediate: true, force: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }, [slug, lenis]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [slug]);
 
   if (!project) {
     return (
