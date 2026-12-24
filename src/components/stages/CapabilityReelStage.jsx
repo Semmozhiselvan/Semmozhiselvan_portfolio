@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowRight,
   Bot,
@@ -77,14 +84,15 @@ function ReelOrbitalCard({ item, index, total, progress }) {
 
   const opacity = useTransform(deltaDeg, (d) => {
     const abs = Math.abs(d);
-    if (abs < 45) return 1;
-    if (abs < 95) return 0.56 - ((abs - 45) / 50) * 0.28;
-    return Math.max(0.1, 0.28 - ((abs - 95) / 85) * 0.18);
+    if (abs <= 38) return 1;
+    if (abs < 88) return 1 - ((abs - 38) / 50) * 0.56;
+    if (abs < 112) return 0.44 * (1 - (abs - 88) / 24);
+    return 0;
   });
 
   const scale = useTransform(deltaDeg, (d) => {
     const abs = Math.abs(d);
-    return Math.max(0.76, 1 - (abs / 180) * 0.24);
+    return Math.max(0.84, 1 - (abs / 180) * 0.16);
   });
 
   const Icon = item.Icon;
@@ -135,6 +143,7 @@ export function CapabilityReelStage() {
   const stageRef = useRef(null);
   const prefersReduced = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -150,8 +159,23 @@ export function CapabilityReelStage() {
     offset: ['start start', 'end end'],
   });
 
-  const ringRotateY = useTransform(scrollYProgress, [0, 1], [0, -300]);
-  const progressBarScaleX = useTransform(scrollYProgress, [0, 1], [0.16, 1]);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.35,
+    restDelta: 0.0005,
+  });
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    const nextIdx = Math.min(
+      CAPABILITIES.length - 1,
+      Math.max(0, Math.round(latest * (CAPABILITIES.length - 1)))
+    );
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  const ringRotateY = useTransform(smoothProgress, [0, 1], [0, -300]);
+  const progressBarScaleX = useTransform(smoothProgress, [0, 1], [1 / CAPABILITIES.length, 1]);
 
   if (!isDesktop || prefersReduced) {
     return (
@@ -239,21 +263,25 @@ export function CapabilityReelStage() {
         </div>
 
         <div className="reel-viewport">
-          <motion.div className="reel-ring" style={{ rotateY: ringRotateY }}>
-            {CAPABILITIES.map((item, idx) => (
-              <ReelOrbitalCard
-                key={item.id}
-                item={item}
-                index={idx}
-                total={CAPABILITIES.length}
-                progress={scrollYProgress}
-              />
-            ))}
-          </motion.div>
+          <div className="reel-ring-center">
+            <motion.div className="reel-ring" style={{ rotateY: ringRotateY }}>
+              {CAPABILITIES.map((item, idx) => (
+                <ReelOrbitalCard
+                  key={item.id}
+                  item={item}
+                  index={idx}
+                  total={CAPABILITIES.length}
+                  progress={smoothProgress}
+                />
+              ))}
+            </motion.div>
+          </div>
         </div>
 
         <div className="reel-stage__footer container">
-          <span className="reel-stage__hint">01 / 06 — Scroll down to spin through disciplines</span>
+          <span className="reel-stage__hint">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(CAPABILITIES.length).padStart(2, '0')} — {CAPABILITIES[activeIndex].title}
+          </span>
           <div className="reel-progress-track" aria-hidden="true">
             <motion.span className="reel-progress-fill" style={{ scaleX: progressBarScaleX }} />
           </div>
